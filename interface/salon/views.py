@@ -4,34 +4,33 @@ from agentique import moteur as agent
 from energie import moteur as energie
 from prompt import simulation as prompt
 
-# Les 4 activités du stand. Garder les textes très courts :
-# sur un salon, les visiteurs ne lisent pas, ils cliquent.
+# Les 4 activités du TD (version anglaise pour élèves ingénieurs).
 ACTIVITES = [
     {
         "slug": "histoire",
-        "titre": "L'IA à travers le temps",
-        "accroche": "De 1950 à aujourd'hui",
+        "titre": "AI through time",
+        "accroche": "From 1642 to today",
         "url": "histoire:index",
         "icone": "salon/icones/histoire.svg",
     },
     {
         "slug": "energie",
-        "titre": "L'IA consomme combien ?",
-        "accroche": "L'énergie d'une question",
+        "titre": "How much energy does AI use?",
+        "accroche": "The energy cost of a prompt",
         "url": "energie:index",
         "icone": "salon/icones/energie.svg",
     },
     {
         "slug": "prompt",
-        "titre": "La vie d'un prompt",
-        "accroche": "Du clavier à la réponse",
+        "titre": "The life of a prompt",
+        "accroche": "From prefill to decode",
         "url": "prompt:index",
         "icone": "salon/icones/prompt.svg",
     },
     {
         "slug": "agentique",
-        "titre": "L'IA qui agit",
-        "accroche": "Les agents IA",
+        "titre": "AI that acts",
+        "accroche": "LLM agents and tool calls",
         "url": "agentique:index",
         "icone": "salon/icones/agentique.svg",
     },

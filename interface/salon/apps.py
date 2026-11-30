@@ -4,4 +4,4 @@ from django.apps import AppConfig
 class SalonConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "salon"
-    verbose_name = "Salon SEPEM – accueil"
+    verbose_name = "TD – home"

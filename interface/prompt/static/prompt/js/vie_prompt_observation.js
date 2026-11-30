@@ -62,7 +62,7 @@
   function tipHTML(k) {
     const d = INFO[k]; if (!d) return '';
     const e = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    return '<b>' + e(d.t) + '</b><p>' + e(d.w) + '</p><p><em>Maquette :</em> ' + e(d.m) + '</p><p><em>En vrai :</em> ' + e(d.r) + '</p>' + (d.l ? '<div class="lim">⚠ ' + e(d.l) + '</div>' : '');
+    return '<b>' + e(d.t) + '</b><p>' + e(d.w) + '</p><p><em>Mock-up:</em> ' + e(d.m) + '</p><p><em>In real life:</em> ' + e(d.r) + '</p>' + (d.l ? '<div class="lim">⚠ ' + e(d.l) + '</div>' : '');
   }
   function place(x, y) {
     const w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
@@ -123,9 +123,9 @@
   }
 
   /* ---- bandeau « Ce qui se passe » ---- */
-  const NARR_ATTENTE = 'Choisissez une question, un Raspberry Pi et un modèle, puis envoyez.';
+  const NARR_ATTENTE = 'Choose a question, a Raspberry Pi and a model, then send.';
   const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
-  const duree = ms => ms < 1000 ? (ms / 1000).toFixed(2).replace('.', ',') + ' s' : secondes(ms);
+  const duree = ms => ms < 1000 ? (ms / 1000).toFixed(2) + ' s' : secondes(ms);
   function narrer(texte) {
     const p = $('narrTxt');
     if (p.textContent === texte) return;
@@ -144,12 +144,12 @@
     const n = tokTimes.length;
     const nE = S.gen_tokens || n;
     const msE = S.gen_ms || (n > 1 ? tokTimes[n - 1] - tokTimes[0] : null);
-    if (nL && msL) $('mLecture').textContent = nL + ' tokens · ' + duree(msL) + (cache ? ' (' + cache + ' en cache)' : '');
+    if (nL && msL) $('mLecture').textContent = nL + ' tokens · ' + duree(msL) + (cache ? ' (' + cache + ' cached)' : '');
     if (nE && msE) $('mGen').textContent = nE + ' tokens · ' + duree(msE);
     if (nL && cache > nL / 2 && nE && msE) {
       // l'essentiel du prompt était en cache : une vitesse de lecture serait trompeuse
       const nLus = nL - cache;
-      const relus = nLus > 1 ? 'seuls ' + nLus + ' tokens sur ' + nL + ' ont été relus' : 'un seul token sur ' + nL + ' a été relu';
+      const relus = nLus > 1 ? 'only ' + nLus + ' of ' + nL + ' tokens had to be processed' : 'only 1 of ' + nL + ' tokens had to be processed';
       narrer(fill(NARR.fin_cache, { relus, v_ecriture: fmt(nE / (msE / 1000), 1) }));
     } else if (nL && msL && nE && msE) {
       const vL = nL / (msL / 1000), vE = nE / (msE / 1000);
@@ -168,17 +168,17 @@
         e.tokens.forEach((t, k) => after(k * 300, () => { if (!genStarted) addTok('in', t); }));
         // le pré-prompt est lu lui aussi : il compte dans les tokens du prompt
         if (e.n_prompt) after(e.tokens.length * 300, () => {
-          if (!genStarted) addTok('in pre', 'pré-prompt +' + Math.max(0, e.n_prompt - e.tokens.length - (e.n_cache || 0)));
+          if (!genStarted) addTok('in pre', 'pre-prompt +' + Math.max(0, e.n_prompt - e.tokens.length - (e.n_cache || 0)));
         });
         // certains modèles ajoutent leur propre pré-prompt, invisible pour l'utilisateur
         if (e.n_cache) after(e.tokens.length * 300 + 900, () => {
           if (genStarted) return;
-          addTok('in cache', 'pré-prompt caché ' + e.fournisseur + ' +' + e.n_cache);
+          addTok('in cache', 'hidden ' + e.fournisseur + ' pre-prompt +' + e.n_cache);
           narrer(fill(NARR.preprompt_cache, { fournisseur: e.fournisseur, n: e.n_cache }));
         });
         break;
       case 'load_start':
-        M.ramT = RAMBASE; $('ramSub').textContent = 'chargement…';
+        M.ramT = RAMBASE; $('ramSub').textContent = 'loading…';
         narrer(fill(NARR.chargement, { modele: run.model })); break;
       case 'load_progress': M.ramT = RAMBASE + MODELS[run.model].ram * e.pct / 100; break;
       case 'loaded':
@@ -232,8 +232,8 @@
     reset(); run = r; planifies = 0;
     $('cpuTitle').textContent = 'CPU · Pi ' + r.pi;
     $('flashSub').textContent = r.model;
-    $('promptTxt').textContent = '« ' + CFG.questions[r.q].q + ' »';
-    $('ramSub').textContent = 'vide';
+    $('promptTxt').textContent = '“' + CFG.questions[r.q].q + '”';
+    $('ramSub').textContent = 'empty';
     refresh();
   }
   /* Planifie les événements pas encore traités : ceux déjà passés sont appliqués
@@ -257,13 +257,13 @@
     $('cpuTitle').textContent = 'CPU · Pi ' + selection.pi;
     $('flashSub').textContent = selection.model;
     const l = charges[selection.pi];
-    $('ramSub').textContent = l || 'vide';
+    $('ramSub').textContent = l || 'empty';
     M.ramT = RAMBASE + (l ? MODELS[l].ram : 0);
   }
 
   /* ---- mesures du Pi : simulées en mode démo, lues sur le vrai Pi en mode réel ---- */
   const tgt = { u: 3, f: 1.5, t: 43 };
-  const fmt = (n, d) => n.toFixed(d).replace('.', ',');
+  const fmt = (n, d) => n.toFixed(d);
   const val = (v, txt) => (v == null || isNaN(v)) ? '—' : txt(v);
   function renderM() {
     const tcol = M.cpuT >= 70 ? 'var(--c4)' : M.cpuT >= 60 ? 'var(--c3)' : '';
@@ -331,7 +331,7 @@
     } else if (runId !== null) {
       // Génération oubliée (retour à l'accueil) : schéma remis à l'état initial
       runId = null; run = null; reset();
-      $('promptTxt').textContent = ''; $('ramSub').textContent = 'vide';
+      $('promptTxt').textContent = ''; $('ramSub').textContent = 'empty';
       refresh();
     }
     apercu();

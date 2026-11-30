@@ -1,5 +1,5 @@
 /* =========================================================
-   Interface « stand de salon » (SEPEM) – écran tactile, lecture à distance
+   Interface « stand / TD » – écran tactile, lecture à distance
    ========================================================= */
 
 :root {
@@ -46,9 +46,10 @@ body.salon {
 .salon-header {
     flex: 0 0 auto;
     height: var(--header-h);
-    display: flex;
+    /* logo | titre centré | colonne vide de même largeur */
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 2rem;
     padding: 0 clamp(1rem, 3vw, 3rem);
     background: #fff;
@@ -66,14 +67,15 @@ body.salon {
     background: linear-gradient(90deg, var(--miai-indigo), var(--miai-orange));
 }
 
+.salon-logo--miai { grid-column: 1; justify-self: start; }
+.salon-header-droite { grid-column: 3; }
 .salon-logo { flex: 0 0 auto; display: flex; align-items: center; height: var(--header-h); }
 .salon-logo img { display: block; width: auto; max-width: none; }
 /* Le PNG MIAI a de larges marges blanches : on le grossit et on rogne les bords */
 .salon-logo--miai img { height: calc(var(--header-h) * 1.15); margin-left: calc(var(--header-h) * -0.1); }
-.salon-logo--sepem img { height: calc(var(--header-h) * 0.72); border-radius: 10px; }
 
 .activite-titre {
-    flex: 1;
+    grid-column: 2;
     margin: 0;
     text-align: center;
     font-size: clamp(1.4rem, 2.7vw, 3rem);

@@ -215,7 +215,7 @@ class ModeReelOllamaTests(TestCase):
         with mock.patch("prompt.reel.requests.post", return_value=_Reponse({"error": "model not found"})):
             self.lancer(q=0, pi=1, model="Ministral")
         self.assertEqual(self.types()[-2:], ["load_start", "error"])
-        self.assertIn("pas disponible", self.evs()[-1]["message"])
+        self.assertIn("not available", self.evs()[-1]["message"])
         self.assertFalse(simulation.etat()["en_cours"])
 
     def test_coupure_pendant_la_generation(self):

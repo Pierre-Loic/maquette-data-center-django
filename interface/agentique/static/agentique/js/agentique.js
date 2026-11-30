@@ -67,7 +67,7 @@
     return li;
   }));
   const boucle = document.createElement('li');
-  boucle.className = 'step boucle'; boucle.innerHTML = '<span>↺ la boucle recommence tant que la mission n’est pas finie</span>';
+  boucle.className = 'step boucle'; boucle.innerHTML = '<span>↺ the loop repeats until the mission is complete</span>';
   $('steps').appendChild(boucle);
 
   /* ---------------- mise à l'échelle du schéma ---------------- */
@@ -112,7 +112,7 @@
     }
     $('agent').classList.toggle('on', ['comprendre', 'planifier', 'observer'].includes(ph));
     $('agent').style.setProperty('--cur', COL[ph] || COL.planifier);
-    $('mEtape').textContent = ph ? CFG.phases[ph] : (run ? 'Terminé' : 'En attente');
+    $('mEtape').textContent = ph ? CFG.phases[ph] : (run ? 'Done' : 'Waiting');
   }
 
   let ecriture = null;
@@ -136,9 +136,9 @@
     if (!actions.length) { $('mActions').textContent = '—'; return; }
     const n = k => actions.filter(a => a === k).length;
     const parts = [];
-    if (n('ok')) parts.push(n('ok') + ' validée' + (n('ok') > 1 ? 's' : ''));
-    if (n('ko')) parts.push(n('ko') + ' refusée' + (n('ko') > 1 ? 's' : ''));
-    if (n('auto')) parts.push(n('auto') + ' sans contrôle');
+    if (n('ok')) parts.push(n('ok') + ' approved');
+    if (n('ko')) parts.push(n('ko') + ' rejected');
+    if (n('auto')) parts.push(n('auto') + ' unchecked');
     $('mActions').textContent = parts.join(' · ');
   }
 
@@ -177,14 +177,14 @@
       case 'validation':
         enAttente = true;
         $('garde').classList.add('show'); $('garde').classList.remove('auto');
-        $('garde').querySelector('span').textContent = 'Validation humaine requise';
+        $('garde').querySelector('span').textContent = 'Human approval required';
         outilActif(e.outil, 'agir'); activerFleche(null); break;
       case 'decision':
         enAttente = false; actions.push(e.ok ? 'ok' : 'ko'); majActions();
         $('garde').classList.remove('show'); break;
       case 'auto':
         actions.push('auto'); majActions();
-        $('garde').querySelector('span').textContent = 'Action lancée sans contrôle humain';
+        $('garde').querySelector('span').textContent = 'Action taken without human check';
         $('garde').classList.add('show', 'auto');
         after(1800, () => $('garde').classList.remove('show', 'auto')); break;
       case 'answer_start':
@@ -203,8 +203,8 @@
     timers.forEach(t => clearTimeout(t)); timers = []; clearInterval(ecriture);
     planifies = 0; nbOutils = 0; actions = []; enAttente = false; courant = null;
     $('mOutils').textContent = '—'; majActions();
-    $('mission').textContent = 'Choisissez une mission en bas de l’écran'; $('mission').classList.remove('lit');
-    $('mEtape').textContent = 'En attente'; $('mTemps').textContent = '—';
+    $('mission').textContent = 'Choose a mission at the bottom of the screen'; $('mission').classList.remove('lit');
+    $('mEtape').textContent = 'Waiting'; $('mTemps').textContent = '—';
     $('agent').classList.remove('on');
     $('answer').textContent = ''; $('penseeTxt').textContent = '…';
     $('planList').replaceChildren(); $('memList').replaceChildren(); $('memList').classList.remove('deborde');
@@ -257,10 +257,10 @@
     document.body.classList.toggle('ag-en-cours', enCours || rejeu || !!att);
     $('send').hidden = !!att; $('valid').hidden = !att;
     $('send').disabled = enCours || rejeu || envoi;
-    $('send').querySelector('.send-l').textContent = enCours || rejeu ? 'L’agent travaille…' : 'Lancer l’agent';
+    $('send').querySelector('.send-l').textContent = enCours || rejeu ? 'The agent is working…' : 'Run the agent';
     if (att) $('validAction').textContent = att.action;
     const ecoule = run ? (run.duree != null && !enCours && !att ? run.duree : Math.max(0, maintenant() - run.debut)) : null;
-    $('mTemps').textContent = ecoule == null ? '—' : (ecoule / 1000).toFixed(1).replace('.', ',') + ' s';
+    $('mTemps').textContent = ecoule == null ? '—' : (ecoule / 1000).toFixed(1) + ' s';
   }
 
   function traiter(e) {

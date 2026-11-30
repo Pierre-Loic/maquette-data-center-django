@@ -1,5 +1,5 @@
 /* =====================================================================
-   LA FRISE DE L'IA — code du jeu (version stand SEPEM)
+   LA FRISE DE L'IA — code du jeu (version TD en anglais)
    Pas besoin de modifier ce fichier pour changer les textes ou les cartes :
    voir frise_contenu.js. Les scores sont enregistrés dans la base Django.
    ===================================================================== */

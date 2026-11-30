@@ -30,7 +30,7 @@ class FriseApiTests(TestCase):
         self.assertEqual([e["pseudo"] for e in r["classements"]["env"]], ["B", "C", "A"])
 
     def test_pseudo_par_defaut(self):
-        self.assertEqual(self.post(theme="bia", ms=1000, pseudo="   ").json()["score"]["pseudo"], "Anonyme")
+        self.assertEqual(self.post(theme="bia", ms=1000, pseudo="   ").json()["score"]["pseudo"], "Anonymous")
 
     def test_donnees_invalides(self):
         for data in ({"theme": "xx", "ms": 1000}, {"theme": "tech", "ms": 0},

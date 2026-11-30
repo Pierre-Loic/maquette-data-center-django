@@ -4,10 +4,10 @@ from django.db import models
 # Clés des thématiques : doivent correspondre aux clés de THEMES dans
 # static/histoire/js/frise_contenu.js
 THEMES = {
-    "biz": "Modèle d’affaire",
-    "tech": "Technique",
-    "bia": "Biais",
-    "env": "Environnement",
+    "biz": "Business",
+    "tech": "Technology",
+    "bia": "Bias",
+    "env": "Environment",
 }
 
 # Durée maximale d'une partie (doit correspondre à REGLAGES.dureeSecondes)

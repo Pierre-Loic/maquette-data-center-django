@@ -36,7 +36,7 @@
     if (!etat) return;
     for (const b of $('pis').children) {
       const m = etat.charges[b.dataset.v];
-      b.querySelector('.opt-s').textContent = m ? m + ' en mémoire' : 'mémoire vide';
+      b.querySelector('.opt-s').textContent = m ? m + ' in RAM' : 'RAM empty';
     }
   }
 
@@ -74,7 +74,7 @@
     majCharges();
     if (!avecSuivi) {
       // Page combinée : le schéma au-dessus montre l'avancement
-      document.querySelector('#send .send-l').textContent = enCours ? 'En cours…' : 'Envoyer';
+      document.querySelector('#send .send-l').textContent = enCours ? 'Running…' : 'Send';
       return;
     }
     // Le suivi reste affiché pendant la génération et 20 s après
@@ -86,12 +86,12 @@
     const st = phasesA(run.evenements, ecoule);
     [...$('steps').children].forEach((li, i) => { li.className = 'step ' + st[i]; });
     if (enCours) {
-      $('suivi-titre').textContent = 'Regardez l’écran du haut';
+      $('suivi-titre').textContent = 'Look at the top screen';
       $('suivi-temps').textContent = secondes(ecoule);
     } else {
       const err = run.evenements.find(e => e.type === 'error');
-      $('suivi-titre').textContent = err ? err.message : 'Réponse affichée en haut';
-      $('suivi-temps').textContent = err ? '' : 'en ' + secondes(run.duree);
+      $('suivi-titre').textContent = err ? err.message : 'Answer shown on the top screen';
+      $('suivi-temps').textContent = err ? '' : 'in ' + secondes(run.duree);
     }
   }
 

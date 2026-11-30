@@ -10,7 +10,7 @@ from django.views.generic import TemplateView
 from .models import DUREE_MAX_MS, THEMES, FriseScore
 
 TAILLE_CLASSEMENT = 10
-PSEUDO_DEFAUT = "Anonyme"
+PSEUDO_DEFAUT = "Anonymous"
 
 
 class IndexView(TemplateView):
@@ -69,10 +69,10 @@ def api_score(request):
         temps_ms = int(data["ms"])
         erreurs = int(data.get("erreurs", 0))
     except (ValueError, KeyError, TypeError):
-        return JsonResponse({"erreur": "Données invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid data"}, status=400)
 
     if theme not in THEMES or not (0 < temps_ms <= DUREE_MAX_MS) or not (0 <= erreurs <= 100):
-        return JsonResponse({"erreur": "Données invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid data"}, status=400)
 
     pseudo = " ".join(str(data.get("pseudo", "")).split())[:20] or PSEUDO_DEFAUT
 

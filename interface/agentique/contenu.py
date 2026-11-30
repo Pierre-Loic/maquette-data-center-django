@@ -12,53 +12,54 @@ L'IA QUI AGIT — contenu éditable (hors scénarios)
 
 # Clé -> nom affiché et description courte (l'ordre est celui du schéma)
 OUTILS = {
-    "capteurs": {"nom": "Capteurs", "desc": "Mesures en direct des machines"},
-    "doc": {"nom": "Documentation", "desc": "Notices, normes, catalogues"},
-    "gmao": {"nom": "Logiciel de maintenance", "desc": "Historique, stock, planning"},
-    "message": {"nom": "Messagerie", "desc": "Alertes, tickets, commandes"},
+    "capteurs": {"nom": "Sensors", "desc": "Live machine measurements"},
+    "doc": {"nom": "Documentation", "desc": "Datasheets, standards, catalogues"},
+    "gmao": {"nom": "CMMS", "desc": "History, stock, schedule"},
+    "message": {"nom": "Messaging", "desc": "Alerts, tickets, orders"},
 }
 
+# Missions formulées pour des élèves ingénieurs (TD en anglais)
 MISSIONS = [
     {
         "cle": "serveurs",
-        "titre": "Surveiller les serveurs",
-        "objectif": "Vérifie la température des 3 serveurs de la maquette et préviens le technicien si l’un d’eux surchauffe.",
+        "titre": "Monitor the servers",
+        "objectif": "Read the CPU temperature of the 3 servers in the mock-up rack, compare it with the alert threshold and notify the on-call technician only if a server is overheating.",
     },
     {
         "cle": "vibration",
-        "titre": "Une machine vibre",
-        "objectif": "La presse n°3 vibre anormalement. Trouve la cause probable et organise l’intervention.",
+        "titre": "Abnormal vibration",
+        "objectif": "Press #3 shows abnormal vibration. Diagnose the most probable root cause from the available data and schedule the maintenance intervention.",
     },
     {
         "cle": "commande",
-        "titre": "Commander des pièces",
-        "objectif": "Il ne reste presque plus de filtres pour le compresseur. Commande ce qu’il faut pour le mois prochain.",
+        "titre": "Order spare parts",
+        "objectif": "Compressor filter stock is almost depleted. Order enough filters for next month, choosing the best trade-off between unit cost and lead time.",
     },
 ]
 
 AUTONOMIES = {
-    "valider": {"titre": "Demander avant d’agir", "desc": "Un humain valide chaque action"},
-    "autonome": {"titre": "Agir seul", "desc": "Aucun contrôle humain"},
+    "valider": {"titre": "Ask before acting", "desc": "Human-in-the-loop: every action is approved"},
+    "autonome": {"titre": "Act alone", "desc": "Fully autonomous: no human check"},
 }
 
 PHASES = {
-    "comprendre": "Comprendre",
-    "planifier": "Planifier",
-    "agir": "Agir",
-    "observer": "Observer",
-    "repondre": "Répondre",
+    "comprendre": "Understand",
+    "planifier": "Plan",
+    "agir": "Act",
+    "observer": "Observe",
+    "repondre": "Answer",
 }
 
 INFOS = {
-    "vous": {"t": "Vous", "w": "Vous confiez une mission à l’agent, en langage courant. Il revient vers vous avec un résultat… ou une demande de validation."},
-    "agent": {"t": "Agent IA", "w": "Un modèle de langage placé dans une boucle : il réfléchit, choisit un outil, lit le résultat, puis recommence jusqu’à atteindre l’objectif.",
-              "r": "Sur la maquette, le raisonnement de l’agent est scénarisé ; les mesures des serveurs, elles, sont réelles."},
-    "pensee": {"t": "Raisonnement", "w": "L’agent explique ce qu’il comprend et ce qu’il va faire. C’est du texte généré, comme une réponse de chatbot."},
-    "plan": {"t": "Plan", "w": "L’agent découpe la mission en étapes, puis les coche au fur et à mesure. Il peut changer de plan selon ce qu’il observe."},
-    "memoire": {"t": "Mémoire de travail", "w": "Ce que l’agent a appris grâce aux outils. Ces notes sont renvoyées au modèle à chaque tour de boucle."},
-    "capteurs": {"t": "Outil : capteurs", "w": "Lit des mesures en direct. Pour les serveurs de la maquette, ce sont les vraies températures des Raspberry Pi."},
-    "doc": {"t": "Outil : documentation", "w": "Recherche dans des notices, des normes ou des catalogues, comme un moteur de recherche interne."},
-    "gmao": {"t": "Outil : logiciel de maintenance", "w": "GMAO : historique des pannes, stock de pièces, planning des techniciens, tickets d’intervention."},
-    "message": {"t": "Outil : messagerie", "w": "Permet d’agir sur le monde réel : alerter, créer un ticket, passer une commande. D’où l’intérêt d’une validation humaine."},
-    "garde": {"t": "Garde-fou", "w": "Avant une action qui engage l’entreprise, l’agent demande l’accord d’un humain. Sans ce garde-fou, une erreur de l’IA a des conséquences réelles."},
+    "vous": {"t": "You", "w": "You give the agent a mission in plain language. It comes back with a result… or a request for approval."},
+    "agent": {"t": "AI agent", "w": "A language model running in a loop: it reasons, picks a tool (function call), reads the result, and repeats until the goal is reached.",
+              "r": "On this mock-up, the agent’s reasoning is scripted; the server measurements, however, are real."},
+    "pensee": {"t": "Reasoning", "w": "The agent states what it understands and what it will do next. This is generated text, like a chatbot answer."},
+    "plan": {"t": "Plan", "w": "The agent breaks the mission into steps and ticks them off as it goes. It can re-plan depending on what it observes."},
+    "memoire": {"t": "Working memory", "w": "What the agent has learned through its tools. These notes are fed back into the model’s context at every iteration of the loop."},
+    "capteurs": {"t": "Tool: sensors", "w": "Reads live measurements. For the mock-up servers, these are the real Raspberry Pi temperatures."},
+    "doc": {"t": "Tool: documentation", "w": "Searches datasheets, standards or catalogues, like an internal search engine (retrieval)."},
+    "gmao": {"t": "Tool: CMMS", "w": "Computerised Maintenance Management System: failure history, spare-parts stock, technician schedule, work orders."},
+    "message": {"t": "Tool: messaging", "w": "Lets the agent act on the real world: send alerts, create tickets, place orders. Hence the value of human approval."},
+    "garde": {"t": "Guardrail", "w": "Before an action that commits the company, the agent asks a human for approval. Without this guardrail, an AI error has real consequences."},
 }

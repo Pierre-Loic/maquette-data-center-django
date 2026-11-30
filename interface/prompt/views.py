@@ -80,7 +80,7 @@ def api_etat(request):
 def api_selection(request):
     p = _parametres(request)
     if p is None:
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     simulation.choisir(*p)
     return JsonResponse(simulation.etat())
 
@@ -89,9 +89,9 @@ def api_selection(request):
 def api_lancer(request):
     p = _parametres(request)
     if p is None:
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if simulation.lancer(*p) is None:
-        return JsonResponse({"erreur": "Une génération est déjà en cours", **simulation.etat()}, status=409)
+        return JsonResponse({"erreur": "A generation is already running", **simulation.etat()}, status=409)
     return JsonResponse(simulation.etat())
 
 
@@ -103,7 +103,7 @@ def api_metriques(request):
     except ValueError:
         pi = None
     if pi not in PIS:
-        return JsonResponse({"erreur": "Pi inconnu"}, status=400)
+        return JsonResponse({"erreur": "Unknown Pi"}, status=400)
     if simulation.mode_simulation():
         return JsonResponse({"ok": False, "simulation": True})
     return JsonResponse(reel.metriques(pi))

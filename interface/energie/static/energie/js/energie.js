@@ -9,12 +9,14 @@
   const $ = id => document.getElementById(id);
   const PIS = CFG.pis;
   // Couleurs des courbes, comme sur la maquette de la Fête de la science
+  // Nom affiché (en anglais) ; les clés restent les noms de RASPBERRIES
+  const affiche = nom => (CFG.nomsPis && CFG.nomsPis[nom]) || nom;
   const couleurPi = nom => nom.startsWith('Sans refroidissement') ? '#1B2250'
     : nom.startsWith('Refroidissement passif') ? '#E5383B' : '#1B9CD9';
 
   /* ---------------- formats ---------------- */
-  const sig = x => x.toLocaleString('fr-FR', { maximumSignificantDigits: 2 });
-  const num = (x, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+  const sig = x => x.toLocaleString('en-GB', { maximumSignificantDigits: 2 });
+  const num = (x, d = 1) => x.toLocaleString('en-GB', { maximumFractionDigits: d });
   const fmtWh = wh => wh < 1000 ? sig(wh) + ' Wh' : sig(wh / 1000) + ' kWh';
   const co2g = wh => wh / 1000 * K.co2_g_par_kwh;
   const fmtCo2 = g => g < 1 ? sig(g * 1000) + ' mg CO₂' : g < 1000 ? sig(g) + ' g CO₂' : sig(g / 1000) + ' kg CO₂';
@@ -53,7 +55,7 @@
   const chart = new Chart($('chart').getContext('2d'), {
     type: 'line',
     data: { labels: [], datasets: PIS.map(nom => ({
-      label: nom, data: [], borderColor: couleurPi(nom), backgroundColor: couleurPi(nom) + '22',
+      label: affiche(nom), data: [], borderColor: couleurPi(nom), backgroundColor: couleurPi(nom) + '22',
       tension: .25, pointRadius: 0, borderWidth: 3,
     })) },
     options: {
@@ -69,7 +71,7 @@
     const d = document.createElement('div');
     d.className = 'pi-live'; d.style.setProperty('--pc', couleurPi(nom));
     d.innerHTML = '<span class="pi-live-n"></span><b class="pi-live-t">—</b><small class="pi-live-m"></small>';
-    d.querySelector('.pi-live-n').textContent = nom;
+    d.querySelector('.pi-live-n').textContent = affiche(nom);
     return d;
   }));
   let derniereMesure = {};
@@ -82,8 +84,8 @@
       derniereMesure = m.pis;
       chart.data.labels.push(m.heure);
       if (chart.data.labels.length > 60) chart.data.labels.shift();
-      chart.data.datasets.forEach(ds => {
-        const x = m.pis[ds.label];
+      chart.data.datasets.forEach((ds, i) => {
+        const x = m.pis[PIS[i]];
         ds.data.push(x && x.ok ? x.temperature_c : null);
         if (ds.data.length > 60) ds.data.shift();
       });
@@ -95,7 +97,7 @@
         el.textContent = t == null ? '—' : num(t) + ' °C'; el.className = 'pi-live-t ' + classeTemp(t);
         d.querySelector('.pi-live-m').textContent = x.ok
           ? 'CPU ' + num(x.cpu_load_percent || 0, 0) + ' % · ' + num((x.cpu_freq_mhz || 0) / 1000, 1) + ' GHz · RAM ' + num(x.ram_used_percent || 0, 0) + ' %'
-          : 'pas de mesure';
+          : 'no reading';
       });
       majTempsCartes();
     } catch (e) { /* on réessaie au prochain tour */ }
@@ -112,20 +114,20 @@
       <header class="pi-h"><h3 class="pi-nom"></h3><span class="pi-t">—</span></header>
       <div class="pi-rep"></div>
       <div class="pi-stats">
-        <div><span>Durée</span><b data-s="duree">—</b></div>
+        <div><span>Time</span><b data-s="duree">—</b></div>
         <div><span>Tokens</span><b data-s="tokens">—</b></div>
-        <div><span>Débit</span><b data-s="debit">—</b></div>
-        <div><span>T° max</span><b data-s="tmax">—</b></div>
+        <div><span>Speed</span><b data-s="debit">—</b></div>
+        <div><span>Max T°</span><b data-s="tmax">—</b></div>
       </div>
       <div class="pi-energie">
         <div class="barre-l"><span class="barre-n">Raspberry Pi</span><span class="barre-v" data-e="pi">—</span></div>
         <div class="barre"><i class="barre-pi" data-b="pi"></i></div>
-        <div class="barre-l"><span class="barre-n">ChatGPT <small>(mêmes tokens)</small></span><span class="barre-v" data-e="gpt">—</span></div>
+        <div class="barre-l"><span class="barre-n">ChatGPT <small>(same tokens)</small></span><span class="barre-v" data-e="gpt">—</span></div>
         <div class="barre"><i class="barre-gpt" data-b="gpt"></i></div>
         <p class="ratio" data-e="ratio"></p>
         <p class="pi-an" data-e="an"></p>
       </div>`;
-    c.querySelector('.pi-nom').textContent = nom;
+    c.querySelector('.pi-nom').textContent = affiche(nom);
     cartes[nom] = c;
     return c;
   }));
@@ -148,8 +150,8 @@
     const Q = CFG.questions[run.q];
     $('bQuestion').textContent = Q.prompt;
     $('bModel').textContent = run.model + ' · ' + CFG.modeles[run.model].desc;
-    $('bLongueur').textContent = 'Réponse ' + CFG.longueurs[run.longueur].titre.toLowerCase();
-    $('bStatut').textContent = etat.en_cours ? 'Génération en cours…' : etat.en_mesure ? 'Mesure de la température…' : 'Terminé';
+    $('bLongueur').textContent = CFG.longueurs[run.longueur].titre + ' answer';
+    $('bStatut').textContent = etat.en_cours ? 'Generating…' : etat.en_mesure ? 'Measuring temperature…' : 'Done';
     $('bStatut').className = 'statut' + (etat.en_cours ? ' actif' : '');
 
     const maintenant = Date.now() / 1000;
@@ -163,7 +165,7 @@
         const box = c.querySelector('.pi-rep');
         const enBas = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
         box.innerHTML = p.texte ? marked.parse(p.texte) + (p.fini ? '' : '<span class="caret">▋</span>')
-                                : '<em class="attente">' + (p.fini ? '(aucune réponse)' : 'Le Pi réfléchit…') + '</em>';
+                                : '<em class="attente">' + (p.fini ? '(no answer)' : 'The Pi is thinking…') + '</em>';
         if (enBas) box.scrollTop = box.scrollHeight;
       }
       // Durée : mesurée à la fin, sinon temps écoulé depuis l'envoi
@@ -185,20 +187,20 @@
       const ratio = c.querySelector('[data-e="ratio"]');
       if (p.fini && p.tokens && ePi > 0) {
         const r = eGpt / ePi;
-        ratio.textContent = r >= 1 ? 'ChatGPT consomme ×' + num(r) + ' plus pour ces tokens'
-                                   : 'Le Raspberry Pi consomme ×' + num(1 / r) + ' plus pour ces tokens';
+        ratio.textContent = r >= 1 ? 'ChatGPT uses ×' + num(r) + ' more energy for these tokens'
+                                   : 'The Raspberry Pi uses ×' + num(1 / r) + ' more energy for these tokens';
         ratio.className = 'ratio ' + (r >= 1 ? 'gpt' : 'pi');
-        e('an', 'Sur un an (' + K.prompts_par_jour + ' prompts/jour) : Pi ' + fmtWh(ePi * parAn) + ' · ChatGPT ' + fmtWh(eGpt * parAn));
+        e('an', 'Over a year (' + K.prompts_par_jour + ' prompts/day): Pi ' + fmtWh(ePi * parAn) + ' · ChatGPT ' + fmtWh(eGpt * parAn));
       } else {
         ratio.textContent = ''; e('an', '');
       }
       c.classList.toggle('fini', p.fini);
     }
     $('annee').textContent = fini
-      ? 'Ordres de grandeur : la puissance du Pi est supposée constante (' + num(K.puissance_pi_w) + ' W) ; l’entraînement des modèles et la fabrication du matériel ne sont pas comptés.'
+      ? 'Orders of magnitude only: the Pi’s power draw is assumed constant (' + num(K.puissance_pi_w) + ' W); model training and hardware manufacturing are not included.'
       : '';
     $('send').disabled = !!etat.en_cours;
-    $('send').querySelector('.send-l').textContent = etat.en_cours ? 'Génération en cours…' : 'Envoyer aux 3 Raspberry Pi';
+    $('send').querySelector('.send-l').textContent = etat.en_cours ? 'Generating…' : 'Send to the 3 Raspberry Pis';
   }
 
   async function lireEtat() {

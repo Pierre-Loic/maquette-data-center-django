@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.generic import TemplateView
 
 from . import moteur
-from .contenu import CALCULS, LONGUEURS, MODELES, QUESTIONS
+from .contenu import CALCULS, LONGUEURS, MODELES, NOMS_PIS, QUESTIONS
 
 
 class IndexView(TemplateView):
@@ -24,6 +24,7 @@ class IndexView(TemplateView):
             "modeles": MODELES,
             "longueurs": LONGUEURS,
             "pis": moteur.noms_pis(),
+            "nomsPis": dict(zip(moteur.noms_pis(), NOMS_PIS)),
             "calculs": CALCULS,
         }
         return context
@@ -45,9 +46,9 @@ def api_lancer(request):
         data = json.loads(request.body)
         q, model, longueur = int(data["q"]), str(data["model"]), str(data["longueur"])
     except (ValueError, KeyError, TypeError):
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if not (0 <= q < len(QUESTIONS)) or model not in MODELES or longueur not in LONGUEURS:
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if moteur.lancer(q, model, longueur) is None:
-        return JsonResponse({"erreur": "Une génération est déjà en cours", **moteur.etat()}, status=409)
+        return JsonResponse({"erreur": "A generation is already running", **moteur.etat()}, status=409)
     return JsonResponse(moteur.etat())

@@ -1,18 +1,18 @@
 {% extends "salon/base_salon.html" %}
 {% load static %}
 
-{% block title %}La Frise de l’IA – MIAI × SEPEM{% endblock %}
+{% block title %}The AI Timeline – MIAI{% endblock %}
 {% block body_class %}salon--activite salon--histoire frise-page{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'histoire/css/frise.css' %}">
 {% endblock %}
 
-{% block header_center %}<h1 class="activite-titre">La Frise de l’IA</h1>{% endblock %}
+{% block header_center %}<h1 class="activite-titre">The AI Timeline</h1>{% endblock %}
 
 {% block content %}
 <div id="app" class="frise-app">
-<noscript><p>Ce jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+<noscript><p>This game needs JavaScript to run.</p></noscript>
 
 <!-- Écran 1 : choix de la thématique -->
 <section id="p2" class="ecran ecran-choix" aria-labelledby="p2-title" hidden>

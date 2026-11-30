@@ -1,9 +1,9 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}MIAI × SEPEM{% endblock %}</title>
+    <title>{% block title %}MIAI – AI lab{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
     <link rel="stylesheet" href="{% static 'salon/css/salon.css' %}">
     {% block extra_head %}{% endblock %}
@@ -11,15 +11,14 @@
 <body class="salon {% block body_class %}{% endblock %}">
 
 <header class="salon-header">
-    <a href="{% url 'salon:accueil' %}" class="salon-logo salon-logo--miai" aria-label="Accueil">
+    <a href="{% url 'salon:accueil' %}" class="salon-logo salon-logo--miai" aria-label="Home">
         <img src="{% static 'dashboard/images/miai.png' %}" alt="EFELIA MIAI – Cluster IA">
     </a>
 
     {% block header_center %}{% endblock %}
 
-    <div class="salon-logo salon-logo--sepem">
-        <img src="{% static 'dashboard/images/SEPEM-GRENOBLE.png' %}" alt="SEPEM Grenoble 2026">
-    </div>
+    {# Colonne vide à droite : garde le titre de l'activité centré #}
+    <div class="salon-header-droite" aria-hidden="true"></div>
 </header>
 
 <main class="salon-main">
@@ -27,9 +26,9 @@
 </main>
 
 {% block home_button %}
-<a href="{% url 'salon:accueil' %}" class="salon-home-btn" aria-label="Retour à l'accueil">
+<a href="{% url 'salon:accueil' %}" class="salon-home-btn" aria-label="Back to home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Accueil</span>
+    <span>Home</span>
 </a>
 {% endblock %}
 
@@ -56,7 +55,7 @@
 {% block screensaver %}
 <div id="salon-veille" class="salon-veille" hidden aria-hidden="true">
     <img src="{% static 'salon/images/veille_miai.png' %}" alt="">
-    <p class="salon-veille__invite">Touchez l’écran pour commencer</p>
+    <p class="salon-veille__invite">Touch the screen to start</p>
 </div>
 <script>
     // Écran de veille après 5 minutes sans aucune interaction.

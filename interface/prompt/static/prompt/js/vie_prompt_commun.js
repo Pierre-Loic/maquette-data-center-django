@@ -55,7 +55,7 @@ window.VP = (function () {
     return st;
   }
 
-  const secondes = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  const secondes = ms => (ms / 1000).toFixed(1) + ' s';
 
   return { CFG, COL, maintenant, getEtat, post, phasesA, secondes };
 })();

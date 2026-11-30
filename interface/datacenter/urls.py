@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    # Accueil du stand SEPEM + 4 activités
+    # Accueil du TD + 4 activités
     path("", include("salon.urls")),
     path("histoire/", include("histoire.urls")),
     path("energie/", include("energie.urls")),

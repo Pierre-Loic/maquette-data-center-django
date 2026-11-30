@@ -48,9 +48,9 @@ def api_lancer(request):
     try:
         run = moteur.lancer(str(data["mission"]), str(data["autonomie"]))
     except (TypeError, KeyError, ValueError):
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if run is None:
-        return JsonResponse({"erreur": "Une mission est déjà en cours", **moteur.etat()}, status=409)
+        return JsonResponse({"erreur": "A mission is already running", **moteur.etat()}, status=409)
     return JsonResponse(moteur.etat())
 
 
@@ -60,9 +60,9 @@ def api_decider(request):
     try:
         run_id, ok = int(data["run"]), data["ok"]
     except (TypeError, KeyError, ValueError):
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if not isinstance(ok, bool):
-        return JsonResponse({"erreur": "Paramètres invalides"}, status=400)
+        return JsonResponse({"erreur": "Invalid parameters"}, status=400)
     if not moteur.decider(run_id, ok):
-        return JsonResponse({"erreur": "Aucune action en attente", **moteur.etat()}, status=409)
+        return JsonResponse({"erreur": "No action pending", **moteur.etat()}, status=409)
     return JsonResponse(moteur.etat())

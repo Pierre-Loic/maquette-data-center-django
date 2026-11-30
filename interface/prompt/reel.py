@@ -39,7 +39,7 @@ KEEP_ALIVE = "30m"
 MAX_TOKENS = 60
 # Requête minimale qui oblige le Pi à charger le modèle (API FastAPI, sans
 # chargement seul possible)
-PROMPT_CHARGEMENT = "Réponds uniquement : OK."
+PROMPT_CHARGEMENT = "Reply only: OK."
 # Attente maximale d'une réponse du Pi (chargement d'un gros modèle compris)
 DELAI_LECTURE_S = 150
 DUREE_MAX_S = 150
@@ -123,7 +123,7 @@ class _Generation:
     def __init__(self, run_id, q, pi, model):
         self.run_id, self.q, self.pi, self.model = run_id, q, pi, model
         self.question = QUESTIONS[q]["q"]
-        self.prompt = f"{PRE_PROMPT}\n\nQuestion : {self.question}"
+        self.prompt = f"{PRE_PROMPT}\n\nQuestion: {self.question}"
         self.ollama = MODELES[model]["ollama"]
         self.t0 = time.time()
 
@@ -201,10 +201,10 @@ def _generer_ollama(g: _Generation, deja_charge: bool) -> None:
             charge = r.json()
         except (requests.RequestException, ValueError) as e:
             print(f"[vie du prompt] échec du chargement sur le Pi {g.pi} : {e}")
-            return g.echec(f"Le modèle {g.model} n’a pas pu être chargé sur le Pi {g.pi}.")
+            return g.echec(f"The {g.model} model could not be loaded on Pi {g.pi}.")
         if charge.get("error"):
             print(f"[vie du prompt] erreur Ollama sur le Pi {g.pi} : {charge['error']}")
-            return g.echec(f"Le modèle {g.model} n’est pas disponible sur le Pi {g.pi}.")
+            return g.echec(f"The {g.model} model is not available on Pi {g.pi}.")
         simulation.marquer_charge(g.pi, g.model)
         g.ev("loaded", duree_ms=int((time.time() - debut) * 1000))
     g.attendre(g.maintenant() + AFFICHAGE_APRES_CHARGEMENT_S)
@@ -219,7 +219,7 @@ def _generer_ollama(g: _Generation, deja_charge: bool) -> None:
         res.raise_for_status()
     except requests.RequestException as e:
         print(f"[vie du prompt] Pi {g.pi} injoignable : {e}")
-        return g.echec(f"Le Raspberry Pi {g.pi} ne répond pas.")
+        return g.echec(f"Raspberry Pi {g.pi} is not responding.")
 
     flux = queue.Queue()
     threading.Thread(target=_lecteur, args=(res, flux), daemon=True).start()
@@ -229,11 +229,11 @@ def _generer_ollama(g: _Generation, deja_charge: bool) -> None:
             if chunk is _COUPURE:
                 print(f"[vie du prompt] coupure pendant la réponse du Pi {g.pi} : {arrivee}")
                 if n == 0:
-                    return g.echec(f"Le Raspberry Pi {g.pi} n’a pas répondu (surchauffe ?).")
+                    return g.echec(f"Raspberry Pi {g.pi} did not answer (overheating?).")
                 break
             if chunk.get("error"):
                 print(f"[vie du prompt] erreur Ollama sur le Pi {g.pi} : {chunk['error']}")
-                return g.echec(f"Le modèle {g.model} n’a pas pu répondre sur le Pi {g.pi}.")
+                return g.echec(f"The {g.model} model failed to answer on Pi {g.pi}.")
             texte = chunk.get("response", "")
             if texte:
                 if n == 0:
@@ -251,7 +251,7 @@ def _generer_ollama(g: _Generation, deja_charge: bool) -> None:
         res.close()
 
     if n == 0:
-        return g.echec("Aucune réponse du modèle.")
+        return g.echec("No answer from the model.")
     stats = None
     if fin:
         # Durées exactes mesurées par Ollama (en nanosecondes)
@@ -273,7 +273,7 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
     url = _rpi(g.pi)["ollama_url"]
     if not metriques(g.pi).get("ok"):
         print(f"[vie du prompt] Pi {g.pi} injoignable")
-        return g.echec(f"Le Raspberry Pi {g.pi} ne répond pas.")
+        return g.echec(f"Raspberry Pi {g.pi} is not responding.")
     g.envoi_et_decoupage()
 
     if deja_charge:
@@ -288,7 +288,7 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
             r.close()
         except requests.RequestException as e:
             print(f"[vie du prompt] échec du chargement sur le Pi {g.pi} : {e}")
-            return g.echec(f"Le modèle {g.model} n’a pas pu être chargé sur le Pi {g.pi}.")
+            return g.echec(f"The {g.model} model could not be loaded on Pi {g.pi}.")
         simulation.marquer_charge(g.pi, g.model)
         g.ev("loaded", duree_ms=int((time.time() - debut) * 1000))
     g.attendre(g.maintenant() + AFFICHAGE_APRES_CHARGEMENT_S)
@@ -300,7 +300,7 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
         res.raise_for_status()
     except requests.RequestException as e:
         print(f"[vie du prompt] Pi {g.pi} injoignable : {e}")
-        return g.echec(f"Le Raspberry Pi {g.pi} ne répond pas.")
+        return g.echec(f"Raspberry Pi {g.pi} is not responding.")
 
     flux = queue.Queue()
     threading.Thread(target=_lecteur, args=(res, flux), daemon=True).start()
@@ -310,12 +310,12 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
             if chunk is _COUPURE:
                 print(f"[vie du prompt] coupure pendant la réponse du Pi {g.pi} : {arrivee}")
                 if n == 0:
-                    return g.echec(f"Le Raspberry Pi {g.pi} n’a pas répondu (surchauffe ?).")
+                    return g.echec(f"Raspberry Pi {g.pi} did not answer (overheating?).")
                 tronque = True
                 break
             if chunk.get("error"):
                 print(f"[vie du prompt] erreur Ollama sur le Pi {g.pi} : {chunk['error']}")
-                return g.echec(f"Le modèle {g.model} n’a pas pu répondre sur le Pi {g.pi}.")
+                return g.echec(f"The {g.model} model failed to answer on Pi {g.pi}.")
             texte = chunk.get("response", "")
             if "done" not in chunk:
                 en_bloc = texte  # réponse complète d'un seul bloc
@@ -339,7 +339,7 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
         calcul_ms = int((time.time() - debut_lecture) * 1000)
         mots = _mots(en_bloc)
         if not mots:
-            return g.echec("Aucune réponse du modèle.")
+            return g.echec("No answer from the model.")
         g.debut_ecriture(debut_lecture, None)
         for i, mot in enumerate(mots[:MAX_TOKENS]):
             g.attendre(g.maintenant() + AFFICHAGE_MOT_S)
@@ -349,7 +349,7 @@ def _generer_fastapi(g: _Generation, deja_charge: bool) -> None:
                      len(mots) > MAX_TOKENS, MAX_TOKENS)
 
     if n == 0:
-        return g.echec("Aucune réponse du modèle.")
+        return g.echec("No answer from the model.")
     g.fin(None, tronque, n)
 
 

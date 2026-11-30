@@ -41,19 +41,19 @@ class AgentTests(TestCase):
     def test_validation_humaine_puis_accord(self, _):
         e = self.post("agentique:api_lancer", mission="vibration", autonomie="valider").json()
         self.assertEqual(types(e)[-1], "validation")
-        self.assertIn("ticket", e["attente"]["action"])
+        self.assertIn("work order", e["attente"]["action"])
         self.assertFalse(e["en_cours"])
         # pendant l'attente, aucune autre décision n'est possible sur une mauvaise mission
         self.assertEqual(self.post("agentique:api_decider", run=99, ok=True).status_code, 409)
         e = self.post("agentique:api_decider", run=e["run"]["id"], ok=True).json()
         self.assertIsNone(e["attente"])
         self.assertIn("decision", types(e))
-        self.assertIn("ticket n°4127", reponse(e))
+        self.assertIn("ticket #4127", reponse(e))
 
     def test_refus_l_agent_s_adapte(self, _):
         e = self.post("agentique:api_lancer", mission="commande", autonomie="valider").json()
         e = self.post("agentique:api_decider", run=e["run"]["id"], ok=False).json()
-        self.assertIn("non passée", reponse(e))
+        self.assertIn("not placed", reponse(e))
         self.assertNotIn("C-882", reponse(e))
 
     def test_une_mission_a_la_fois(self, _):
@@ -75,8 +75,8 @@ class AgentTests(TestCase):
     def test_serveurs_sans_surchauffe_pas_d_alerte(self, _):
         e = self.post("agentique:api_lancer", mission="serveurs", autonomie="valider").json()
         self.assertIsNone(e["attente"])
-        self.assertIn("Tout va bien", reponse(e))
-        self.assertIn("Pi 2 : 52\u00a0°C", json.dumps(e["run"]["evenements"], ensure_ascii=False))
+        self.assertIn("All good", reponse(e))
+        self.assertIn("Pi 2: 52 °C", json.dumps(e["run"]["evenements"], ensure_ascii=False))
 
 
 class ServeursTests(TestCase):
@@ -95,5 +95,5 @@ class ServeursTests(TestCase):
 
     def test_capteurs_injoignables(self):
         e = self.lancer({1: None, 2: None, 3: None}, autonomie="autonome")
-        self.assertIn("capteurs ne répondent pas", reponse(e))
+        self.assertIn("sensors are not responding", reponse(e))
         self.assertIn("auto", types(e))
